@@ -4512,6 +4512,20 @@ def test_parallel_tool_calls_harmony_keeps_non_tool_messages(tool_choice: str):
     check_stag_with_instance(single, two_calls, False)
 
 
+@pytest.mark.parametrize("parallel_tool_calls", [True, False])
+def test_harmony_auto_allows_a_preamble(parallel_tool_calls: bool):
+    """The model can write to the user on the commentary channel before a tool call."""
+    stag = get_model_structural_tag(
+        "harmony", tools=_PARALLEL_TOOLS, parallel_tool_calls=parallel_tool_calls
+    )
+    preamble = "<|channel|>commentary<|message|>I will check the weather.<|end|>"
+    call = _harmony_call("t1")
+    check_stag_with_instance(stag, _HARMONY_SEPARATOR.join([preamble, call]), True)
+    check_stag_with_instance(
+        stag, _HARMONY_SEPARATOR.join([_HARMONY_ANALYSIS, preamble, call]), True
+    )
+
+
 def test_parallel_tool_calls_harmony_auto_keeps_the_final_message():
     """Only tool calls are capped: analysis plus a final answer stays valid."""
     single = get_model_structural_tag(

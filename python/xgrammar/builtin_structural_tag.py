@@ -1951,6 +1951,8 @@ def get_harmony_structural_tag(
     FINAL_BEGIN = "<|channel|>final<|message|>"
     FINAL_END = ["<|end|>", "<|return|>"]
     ANALYSIS_BEGIN = "<|channel|>analysis<|message|>"
+    # A message to the user before the tool calls, without a recipient.
+    PREAMBLE_BEGIN = "<|channel|>commentary<|message|>"
     TAG_SEPARATOR = "<|start|>assistant"
 
     def _function_tool_tags(name, parameters):
@@ -2010,8 +2012,8 @@ def get_harmony_structural_tag(
             name = _get_builtin_tool_name(tool)
             tags.extend(_builtin_tool_tags(name, parameters))
 
-        final_tag = TagFormat(begin=FINAL_BEGIN, content=AnyTextFormat(), end=FINAL_END)
-        tags.append(final_tag)
+        for begin in (PREAMBLE_BEGIN, FINAL_BEGIN):
+            tags.append(TagFormat(begin=begin, content=AnyTextFormat(), end=FINAL_END))
 
     elif tool_choice == "forced":
         if builtin_tools:
